@@ -37,4 +37,5 @@ opt.ruler = true
 vim.opt.updatetime = 500
 
 -- 编码 utf-8,ucs-bom,gb18030,gbk,cp936,latin1
-opt.fileencodings = "utf-8"
+-- 打开文件自动根据此检测适合的编码
+opt.fileencodings = "utf-8,cp936,utf16-le"
