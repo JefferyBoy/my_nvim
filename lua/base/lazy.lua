@@ -90,8 +90,8 @@ local plugins = {
 		end,
 	},
 	{
-    "williamboman/mason-lspconfig.nvim",
-  },
+		"williamboman/mason-lspconfig.nvim",
+	},
 	{
 		"neovim/nvim-lspconfig",
 		config = function()
@@ -101,7 +101,7 @@ local plugins = {
 	-- 颜色串显示，打开大文件会导致很慢，大文件时不要加载这个插件
 	{
 		"norcalli/nvim-colorizer.lua",
-    support_large_file = false,
+		support_large_file = false,
 		config = function()
 			require("colorizer").setup(nil, {
 				RGB = true,
@@ -343,6 +343,15 @@ local plugins = {
 	-- {
 	-- 	"3rd/image.nvim",
 	-- },
+	{
+		"3rd/image.nvim",
+		build = false,
+		opts = {
+      -- kitty ueberzug sixel
+			backend = "kitty",
+			processor = "magick_cli",
+		},
+	},
 	--
 	-- markdown预览
 	{
@@ -354,7 +363,7 @@ local plugins = {
 		end,
 		ft = { "markdown" },
 	},
-  -- 粘贴图片 :PasteImage
+	-- 粘贴图片 :PasteImage
 	{
 		"HakonHarnes/img-clip.nvim",
 		opts = {
@@ -495,27 +504,27 @@ local plugins = {
 
 -- 当打开大文件时，移除一些插件，避免打开文件缓慢
 if fileutil.current_file_size_mb() > 50 then
-  -- 从后往前遍历，避免索引错乱
-  for i = #plugins, 1, -1 do
-    local plugin = plugins[i]
-    
-    -- 判断是否应该删除
-    local should_remove = false
-    
-    if type(plugin) == "string" then
-      -- 字符串形式的插件，没有 support_large_file 字段，应该删除
-      should_remove = false
-    elseif type(plugin) == "table" then
-      -- 表形式的插件，检查 support_large_file 字段
-      if plugin.support_large_file == false then
-        should_remove = true
-      end
-    end
-    
-    if should_remove then
-      table.remove(plugins, i)
-    end
-  end
+	-- 从后往前遍历，避免索引错乱
+	for i = #plugins, 1, -1 do
+		local plugin = plugins[i]
+
+		-- 判断是否应该删除
+		local should_remove = false
+
+		if type(plugin) == "string" then
+			-- 字符串形式的插件，没有 support_large_file 字段，应该删除
+			should_remove = false
+		elseif type(plugin) == "table" then
+			-- 表形式的插件，检查 support_large_file 字段
+			if plugin.support_large_file == false then
+				should_remove = true
+			end
+		end
+
+		if should_remove then
+			table.remove(plugins, i)
+		end
+	end
 end
 
 require("lazy").setup(plugins)
