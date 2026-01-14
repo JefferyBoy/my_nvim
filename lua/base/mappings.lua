@@ -124,6 +124,23 @@ map("n", "<A-o>", lsp.buf.outgoing_calls)
 --终端toogleterm.nvim
 local toggle_modes = { "n", "t" }
 map(toggle_modes, "<A-f>", "<Cmd>6ToggleTerm direction=float<CR>")
+  map(toggle_modes, "<A-c>", function()
+  	local term = require("toggleterm.terminal").get(10)
+  	if not term then
+  		-- 终端不存在，创建并执行命令
+  		vim.cmd("10ToggleTerm direction=vertical size=60")
+  		local cmd = "opencode -c"
+  		vim.defer_fn(function()
+  			local t = require("toggleterm.terminal").get(10)
+  			if t then
+  				t:send(cmd, true)
+  			end
+  		end, 100)
+  	else
+  		-- 终端存在，直接切换
+  		vim.cmd("10ToggleTerm direction=vertical size=60")
+  	end
+  end, { desc = "ToggleTerm with auto command" })
 map(toggle_modes, "<A-1>", "<Cmd>1ToggleTerm<CR>")
 map(toggle_modes, "<A-2>", "<Cmd>2ToggleTerm<CR>")
 map(toggle_modes, "<A-3>", "<Cmd>3ToggleTerm<CR>")
