@@ -129,8 +129,9 @@ dap.configurations.java = {
 		port = java_debug_port,
 		preLaunchTask = android_debug_forward_task,
     -- projectName = function()
-    --   return "aosp"
-    -- end
+    --   local cwd = vim.fn.getcwd()
+    --   return vim.fn.fnamemodify(cwd, ':t')
+    -- end,
 		-- postDebugTask = function()
 		-- 	-- 移除端口转发
 		-- 	vim.cmd(string.format("!adb forward --remove tcp:%d", java_debug_port))

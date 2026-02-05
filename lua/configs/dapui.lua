@@ -75,21 +75,21 @@ end
 
 dapui.setup({
 	element_mappings = {
+		-- 全局快捷键
 		scopes = {
-			edit = "e",
-			repl = "r",
+			edit = "e", -- 编辑
+			expand = "<CR>", -- 展开
+			open = "o", -- 打开
+			remove = "d", -- 删除
+			repl = "r", -- 表达式
+			toggle = "t", -- 切换开关
 		},
-		watches = {
-			edit = "e",
-			repl = "r",
-		},
-		stacks = {
-			open = "g",
-		},
-		breakpoints = {
-			open = "g",
-			toggle = "b",
-		},
+		-- 变量窗口快捷键
+		watches = {},
+		-- 调用栈窗口快捷键
+		stacks = {},
+		-- 断点窗口快捷键
+		breakpoints = {},
 	},
 
 	layouts = {
@@ -127,17 +127,17 @@ dapui.setup({
 			close = { "q", "<Esc>" },
 		},
 	},
-  controls = {
-    icons = {
-      pause = "",
-      play = "(F9)",
-      step_into = "(F7)",
-      step_over = "(F8)",
-      step_out = "(F10)",
-      step_back = "",
-      run_last = "",
-      terminate = "",
-      disconnect = "",
-    },
-  },
+	controls = {
+		icons = {
+			pause = "",
+			play = "(F9)",
+			step_into = "(F7)",
+			step_over = "(F8)",
+			step_out = "(F10)",
+			step_back = "",
+			run_last = "",
+			terminate = "",
+			disconnect = "",
+		},
+	},
 })
