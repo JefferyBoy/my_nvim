@@ -35,7 +35,7 @@ M.capabilities.textDocument.completion.completionItem = {
 -- 各种语言服务的配置：
 -- vim.lsp.config有默认的配置，不需要修改配置的时候可以不写
 -- vim.lsp.enable是否自动启用，打开文件时会根据文件类型自动启用
-vim.lsp.config('lua_ls', {
+vim.lsp.config("lua_ls", {
 	on_attach = M.on_attach,
 	capabilities = M.capabilities,
 
@@ -57,28 +57,30 @@ vim.lsp.config('lua_ls', {
 		},
 	},
 })
-vim.lsp.enable('lua_ls')
-vim.lsp.enable('clangd')
-vim.lsp.enable('pylsp')
-vim.lsp.enable('jedi_language_server')
-vim.lsp.enable('marksman')
-vim.lsp.enable('lemminx')
-vim.lsp.enable('groovyls')
-vim.lsp.config('groovyls', {
+vim.lsp.enable("lua_ls")
+vim.lsp.enable("clangd")
+vim.lsp.enable("pylsp")
+vim.lsp.enable("pyright")
+-- vim.lsp.enable("jedi_language_server")
+vim.lsp.config("jedi_language_server", {})
+vim.lsp.enable("marksman")
+vim.lsp.enable("lemminx")
+vim.lsp.enable("groovyls")
+vim.lsp.config("groovyls", {
 	cmd = { "groovy-language-server" },
 })
-vim.lsp.enable('gradle_ls')
-vim.lsp.enable('kotlin_language_server')
-vim.lsp.enable('dockerls')
-vim.lsp.enable('docker_compose_language_service')
-vim.lsp.config('docker_compose_language_service', {
+vim.lsp.enable("gradle_ls")
+vim.lsp.enable("kotlin_language_server")
+vim.lsp.enable("dockerls")
+vim.lsp.enable("docker_compose_language_service")
+vim.lsp.config("docker_compose_language_service", {
 	cmd = { "docker-compose-langserver", "--stdio" },
 	filetypes = { "yaml.docker-compose" },
 	root_dir = util.root_pattern("docker-compose.yaml", "docker-compose.yml", "compose.yaml", "compose.yml"),
 	single_file_support = true,
 })
-vim.lsp.enable('bashls')
-vim.lsp.config('cmake', {
+vim.lsp.enable("bashls")
+vim.lsp.config("cmake", {
 	on_attach = M.on_attach,
 	capabilities = M.capabilities,
 	cmd = { "cmake-language-server" },
@@ -89,42 +91,41 @@ vim.lsp.config('cmake', {
 	root_dir = util.root_pattern("CMakePresets.json", "CTestConfig.cmake", ".git", "build", "cmake"),
 	single_file_support = true,
 })
-vim.lsp.enable('cmake')
-vim.lsp.enable('awk_ls')
-vim.lsp.enable('asm_ls')
-vim.lsp.enable('html')
-vim.lsp.enable('cssls')
-vim.lsp.enable('yamlls')
-vim.lsp.enable('ts_ls')
-vim.lsp.enable('taplo')
-vim.lsp.enable('dartls')
-vim.lsp.enable('rust_analyzer')
-vim.lsp.config('rust_analyzer', {
+vim.lsp.enable("cmake")
+vim.lsp.enable("awk_ls")
+vim.lsp.enable("asm_ls")
+vim.lsp.enable("html")
+vim.lsp.enable("cssls")
+vim.lsp.enable("yamlls")
+vim.lsp.enable("ts_ls")
+vim.lsp.enable("taplo")
+vim.lsp.enable("dartls")
+vim.lsp.enable("rust_analyzer")
+vim.lsp.config("rust_analyzer", {
 	cmd = { vim.fn.stdpath("data") .. "/mason/bin/rust-analyzer" },
 })
-vim.lsp.enable('rust_analyzer')
+vim.lsp.enable("rust_analyzer")
 -- vue3
 -- vim.lsp.config('volar', {
 --   filetypes = {'typescript', 'javascript', 'javascriptreact', 'typescriptreact', 'vue', 'json'}
 -- }
-vim.lsp.enable('vuels')
+vim.lsp.enable("vuels")
 
 local jsonls_capabilities = vim.lsp.protocol.make_client_capabilities()
 jsonls_capabilities.textDocument.completion.completionItem.snippetSupport = true
-vim.lsp.config('jsonls', {
+vim.lsp.config("jsonls", {
 	capabilities = jsonls_capabilities,
 	cmd = { "vscode-json-language-server", "--stdio" },
 	filetypes = { "json", "jsonc" },
 	init_options = { provideFormatter = false },
-	root_dir = util.find_git_ancestor,
+	root_dir = vim.fn.getcwd(),
 	single_file_support = true,
 })
-vim.lsp.enable('jsonls')
-vim.lsp.enable('buf_ls')
-vim.lsp.enable('mesonls')
+vim.lsp.enable("jsonls")
+vim.lsp.enable("buf_ls")
+vim.lsp.enable("mesonls")
 -- vim.lsp.enable('vim_language_server')
-vim.lsp.enable('sql_language_server')
-
+vim.lsp.enable("sql_language_server")
 
 -- jdtls
 local user_home = os.getenv("HOME")
@@ -159,7 +160,7 @@ local config = {
 	settings = {
 		java = {
 			-- 不自动导入 Maven/Gradle 项目
-      -- 用 Eclipse 格式
+			-- 用 Eclipse 格式
 			import = {
 				maven = { enabled = false },
 				gradle = { enabled = false },
@@ -183,5 +184,5 @@ local config = {
 	},
 }
 
-vim.lsp.enable('jdtls')
-vim.lsp.config('jdtls', config)
+vim.lsp.enable("jdtls")
+vim.lsp.config("jdtls", config)
