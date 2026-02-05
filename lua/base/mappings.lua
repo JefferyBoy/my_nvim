@@ -129,13 +129,18 @@ map(toggle_modes, "<A-f>", "<Cmd>6ToggleTerm direction=float<CR>")
   	if not term then
   		-- 终端不存在，创建并执行命令
   		vim.cmd("10ToggleTerm direction=vertical size=60")
-  		local cmd = "opencode -c"
-  		vim.defer_fn(function()
-  			local t = require("toggleterm.terminal").get(10)
-  			if t then
-  				t:send(cmd, true)
-  			end
-  		end, 100)
+      local cmd_opencode = "opencode -c"
+      local cmd_claude = "claude"
+      local cmd_gemini = "gemini"
+  		local cmd = cmd_opencode
+  		require("toggleterm.terminal").get(10):send(cmd, true)
+      -- 延迟一段时间后再执行命令
+  		-- vim.defer_fn(function()
+  		-- 	local t = require("toggleterm.terminal").get(10)
+  		-- 	if t then
+  		-- 		t:send(cmd, true)
+  		-- 	end
+  		-- end, 100)
   	else
   		-- 终端存在，直接切换
   		vim.cmd("10ToggleTerm direction=vertical size=60")
@@ -165,12 +170,20 @@ if ok then
 	map("n", "<F10>", dap.step_out, { desc = "dap step out" })
 	map("n", "<leader>db", dap.toggle_breakpoint, { desc = "dap toggle breakpoint" })
 	map("n", "<leader>dB", function()
-		-- 条件断点表达式
+		-- 条件断点表达式，比如：x > 10
 		local condition = vim.fn.input("Breakpoint Condition: ")
-		-- 条件触发多少次后再触发断点
+		-- 条件触发多少次后再触发断点，如：2
 		local condition_hit = nil
-		-- 触发后打印日志（可以用{}包裹变量）
+		-- 触发后打印日志（可以用{}包裹变量），如：变量x={x}
 		local logMsg = vim.fn.input("Breakpoint Message: ")
+
+    if condition == "" then
+      condition = nil
+    end
+    if logMsg == "" then
+      logMsg = nil
+    end
+
 		dap.set_breakpoint(condition, condition_hit, logMsg)
 	end, { desc = "dap toggle breakpoint" })
 	-- map("n", "<leader>dB", dap.clear_breakpoints, { desc = "dap clear breakpoints" })

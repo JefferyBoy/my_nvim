@@ -347,7 +347,7 @@ local plugins = {
 		"3rd/image.nvim",
 		build = false,
 		opts = {
-      -- kitty ueberzug sixel
+			-- kitty ueberzug sixel
 			backend = "kitty",
 			processor = "magick_cli",
 		},
@@ -438,6 +438,11 @@ local plugins = {
 				},
 			})
 		end,
+	},
+  -- 解析带注释的json
+	{
+		"Joakker/lua-json5",
+		build = "./install.sh",
 	},
 	-- 支持mcp
 	{

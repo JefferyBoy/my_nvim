@@ -47,16 +47,12 @@ local deepseek_models = {
 	"deepseek-reasoner",
 }
 local bytedance_models = {
-	"Doubao-pro-4k",
 	"Doubao-pro-32k",
 	"Doubao-pro-128k",
 	"Doubao-pro-256k",
-	"Doubao-lite-4k",
 	"Doubao-lite-32k",
 	"Doubao-lite-128k",
-	"DeepSeek-R1",
-	"DeepSeek-V3",
-	"DeepSeek-R1-Distill-Qwen-32B",
+  "ark-code-latest"
 }
 local xunfei_models = {
 	"Spark-Lite",
