@@ -124,28 +124,28 @@ map("n", "<A-o>", lsp.buf.outgoing_calls)
 --终端toogleterm.nvim
 local toggle_modes = { "n", "t" }
 map(toggle_modes, "<A-f>", "<Cmd>6ToggleTerm direction=float<CR>")
-  map(toggle_modes, "<A-c>", function()
-  	local term = require("toggleterm.terminal").get(10)
-  	if not term then
-  		-- 终端不存在，创建并执行命令
-  		vim.cmd("10ToggleTerm direction=vertical size=60")
-      local cmd_opencode = "opencode -c"
-      local cmd_claude = "claude"
-      local cmd_gemini = "gemini"
-  		local cmd = cmd_opencode
-  		require("toggleterm.terminal").get(10):send(cmd, true)
-      -- 延迟一段时间后再执行命令
-  		-- vim.defer_fn(function()
-  		-- 	local t = require("toggleterm.terminal").get(10)
-  		-- 	if t then
-  		-- 		t:send(cmd, true)
-  		-- 	end
-  		-- end, 100)
-  	else
-  		-- 终端存在，直接切换
-  		vim.cmd("10ToggleTerm direction=vertical size=60")
-  	end
-  end, { desc = "ToggleTerm with auto command" })
+map(toggle_modes, "<A-c>", function()
+	local term = require("toggleterm.terminal").get(10)
+	if not term then
+		-- 终端不存在，创建并执行命令
+		vim.cmd("10ToggleTerm direction=vertical size=60")
+		local cmd_opencode = "opencode -c"
+		local cmd_claude = "claude"
+		local cmd_gemini = "gemini"
+		local cmd = cmd_opencode
+		require("toggleterm.terminal").get(10):send(cmd, true)
+		-- 延迟一段时间后再执行命令
+		-- vim.defer_fn(function()
+		-- 	local t = require("toggleterm.terminal").get(10)
+		-- 	if t then
+		-- 		t:send(cmd, true)
+		-- 	end
+		-- end, 100)
+	else
+		-- 终端存在，直接切换
+		vim.cmd("10ToggleTerm direction=vertical size=60")
+	end
+end, { desc = "ToggleTerm with auto command" })
 map(toggle_modes, "<A-1>", "<Cmd>1ToggleTerm<CR>")
 map(toggle_modes, "<A-2>", "<Cmd>2ToggleTerm<CR>")
 map(toggle_modes, "<A-3>", "<Cmd>3ToggleTerm<CR>")
@@ -177,12 +177,12 @@ if ok then
 		-- 触发后打印日志（可以用{}包裹变量），如：变量x={x}
 		local logMsg = vim.fn.input("Breakpoint Message: ")
 
-    if condition == "" then
-      condition = nil
-    end
-    if logMsg == "" then
-      logMsg = nil
-    end
+		if condition == "" then
+			condition = nil
+		end
+		if logMsg == "" then
+			logMsg = nil
+		end
 
 		dap.set_breakpoint(condition, condition_hit, logMsg)
 	end, { desc = "dap toggle breakpoint" })
@@ -242,7 +242,7 @@ if vim.g.loaded_codeium ~= nil then
 	map("n", "<leader>cc", "<cmd>Codeium Chat<CR>")
 end
 -- codecompanion
-local ok, _ = pcall(require, "codecompanion")
+local ok, codecompanion = pcall(require, "codecompanion")
 if ok then
 	map(nx, "<leader>cc", "<cmd>CodeCompanionChat Toggle<CR>")
 	map(nx, "<leader>ca", "<cmd>Telescope codecompanion<CR>")
@@ -254,6 +254,13 @@ if ok then
 	map(nx, "<leader>cx", "<cmd>CodeCompanion /explain<CR>")
 	map(n, "<leader>cw", "<cmd>CodeCompanion /workflow<CR>")
 	map(nx, "<leader>cs", "<cmd>CodeCompanion /translate<CR>")
+	vim.keymap.set("n", "<leader>cg", function()
+    codecompanion.context.
+		codecompanion.adapters.codegen({
+			context = codecompanion.context.from_buffer(),
+			instruction = "Complete this function",
+		})
+	end, { desc = "Generate code" })
 end
 
 -- bookmark_nvim书签保存
