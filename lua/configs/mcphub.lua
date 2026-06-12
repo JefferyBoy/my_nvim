@@ -19,7 +19,19 @@ local setup = {
 		end
 
 		-- Auto-approve safe file operations in current project
-		if params.tool_name == "read_file" then
+		local tool_name = params.tool_name
+		if
+			tool_name == "read_file"
+			or tool_name == "write_file"
+			or tool_name == "create_file"
+			or tool_name == "delete_file"
+			or tool_name == "neovim_read_file"
+			or tool_name == "insert_edit_into_file"
+			or tool_name == "neovim_write_file"
+			or tool_name == "neovim_edit_file"
+			or tool_name == "neovim_find_files"
+			or tool_name == "neovim_read_multiple_files"
+		then
 			local path = params.arguments.path or ""
 			if path:match("^" .. vim.fn.getcwd()) then
 				return true

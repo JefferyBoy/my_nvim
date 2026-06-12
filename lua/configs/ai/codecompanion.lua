@@ -78,6 +78,13 @@ M.lazy_config = {
 				},
 			},
 			adapters = {
+				-- OpenCode ACP 配置
+				opencode = function()
+					return require("codecompanion.adapters").acp({
+						url = "http://127.0.0.1:4096",
+						timeout = 10000,
+					})
+				end,
 				http = {
 					-- 本地部署的ollama
 					ollama_local = function()
@@ -87,10 +94,12 @@ M.lazy_config = {
 							schema = {
 								model = {
 									default = function()
-										return "qwen3:8b"
+										return "qwen3.5:9b"
 									end,
 									choices = {
 										"qwen3:8b",
+										"qwen3.5:2b",
+										"qwen3.5:9b",
 										"deepseek-coder:6.7b",
 										"deepseek-r1:1.5b",
 									},
@@ -162,19 +171,9 @@ M.lazy_config = {
 			},
 			prompt_library = {
 				-- 添加翻译文本的功能
-				translate = {
-					strategy = "chat",
+				["translate"] = {
+					interaction = "chat",
 					description = "Translate to chinese",
-					opts = {
-						index = 6,
-						is_default = true,
-						is_slash_cmd = false,
-						modes = { "v" },
-						short_name = "translate",
-						auto_submit = true,
-						user_prompt = false,
-						stop_context_insertion = true,
-					},
 					prompts = {
 						{
 							role = "user",
@@ -183,22 +182,22 @@ M.lazy_config = {
 									context.start_line,
 									context.end_line
 								)
+								prompt = [[
+You are a language translation assistant. 
+1. If the user's input is in Chinese, output in English.
+2. If the user's input is not in Chinese, output in Chinese.
 
-								return string.format(
-									[[Please translate this code to chinese:
-
-```%s
+The translate content: 
 %s
-```
-]],
-									context.filetype,
-									code
-								)
+]]
+								return string.format(prompt, code)
 							end,
-							opts = {
-								contains_code = true,
-							},
 						},
+					},
+					opts = {
+						alias = "translate",
+						auto_submit = true,
+						placement = "new",
 					},
 				},
 				-- 在命令行中读取API_kEY的配置方式，更安全

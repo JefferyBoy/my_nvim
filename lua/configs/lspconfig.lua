@@ -184,5 +184,6 @@ local config = {
 	},
 }
 
-vim.lsp.enable("jdtls")
-vim.lsp.config("jdtls", config)
+-- 在这里配置jdtls无法进行调试java程序，改用ftplugin/java.lua中配置
+-- vim.lsp.enable("jdtls")
+-- vim.lsp.config("jdtls", config)

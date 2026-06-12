@@ -46,7 +46,7 @@ local plugins = {
 			require("configs/treesitter")
 		end,
 	},
-	-- 在编辑器顶部常驻显示当前函数的名称，类似Idea的面包屑功能（breadcrumbs）
+	-- 在编辑器顶部常驻显示当前函数的名称，类似Idea的Sticky-lines
 	{
 		"nvim-treesitter/nvim-treesitter-context",
 		dependencies = { "nvim-treesitter/nvim-treesitter" },
@@ -116,7 +116,7 @@ local plugins = {
 			})
 		end,
 	},
-	-- 主题
+	-- 主题theme
 	{
 		"catppuccin/nvim",
 		name = "catppuccin",
@@ -247,6 +247,20 @@ local plugins = {
 				options = {
 					theme = "onedark",
 				},
+				sections = {
+					lualine_c = {
+						{
+							"filename",
+							path = 1, -- 0 = 仅文件名, 1 = 相对路径, 2 = 绝对路径, 3 = 仅目录名
+							file_status = true, -- 显示文件状态（只读、修改等）
+							symbols = {
+								modified = "[+]", -- 文件被修改时的符号
+								readonly = "[-]", -- 文件只读时的符号
+								unnamed = "[NoName]", -- 未命名文件的符号
+							},
+						},
+					},
+				},
 			})
 		end,
 	},
@@ -340,9 +354,6 @@ local plugins = {
 		opts = {},
 	},
 	-- markdown图片显示
-	-- {
-	-- 	"3rd/image.nvim",
-	-- },
 	{
 		"3rd/image.nvim",
 		build = false,
@@ -375,6 +386,16 @@ local plugins = {
 				},
 			},
 		},
+	},
+	-- 支持显示meriad流程图
+	{
+		"3rd/diagram.nvim",
+		dependencies = {
+			{ "3rd/image.nvim", opts = {} },
+		},
+		config = function()
+			require("configs.diagram")
+		end,
 	},
 	-- 启动页
 	-- {
@@ -439,7 +460,7 @@ local plugins = {
 			})
 		end,
 	},
-  -- 解析带注释的json
+	-- 解析带注释的json
 	{
 		"Joakker/lua-json5",
 		build = "./install.sh",
@@ -531,5 +552,19 @@ if fileutil.current_file_size_mb() > 50 then
 		end
 	end
 end
+
+-- neovide中不支持image.nvim渲染图片，要删除这个插件
+-- if vim.g.neovide then
+-- 	for i, plugin in ipairs(plugins) do
+-- 		if type(plugin) == "string" and plugin == "3rd/image.nvim" then
+-- 			table.remove(plugins, i)
+-- 			break
+-- 		end
+-- 		if type(plugin) == "table" and plugin[1] == "3rd/image.nvim" then
+-- 			table.remove(plugins, i)
+-- 			break
+-- 		end
+-- 	end
+-- end
 
 require("lazy").setup(plugins)

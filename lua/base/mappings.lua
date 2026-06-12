@@ -128,11 +128,12 @@ map(toggle_modes, "<A-c>", function()
 	local term = require("toggleterm.terminal").get(10)
 	if not term then
 		-- 终端不存在，创建并执行命令
+		-- vim.cmd("10ToggleTerm direction=horizontal")
 		vim.cmd("10ToggleTerm direction=vertical size=60")
-		local cmd_opencode = "opencode -c"
-		local cmd_claude = "claude"
-		local cmd_gemini = "gemini"
-		local cmd = cmd_opencode
+    -- cli命令：“claude --continue” "opencode -c" "gemini" "docker-aiwork.sh"
+		-- local cmd = "docker-aiwork.sh claude"
+		-- local cmd = "docker-aiwork.sh qodercli --dangerously-skip-permissions"
+		local cmd = "docker-aiwork.sh opencode"
 		require("toggleterm.terminal").get(10):send(cmd, true)
 		-- 延迟一段时间后再执行命令
 		-- vim.defer_fn(function()
@@ -143,7 +144,7 @@ map(toggle_modes, "<A-c>", function()
 		-- end, 100)
 	else
 		-- 终端存在，直接切换
-		vim.cmd("10ToggleTerm direction=vertical size=60")
+		vim.cmd("10ToggleTerm")
 	end
 end, { desc = "ToggleTerm with auto command" })
 map(toggle_modes, "<A-1>", "<Cmd>1ToggleTerm<CR>")

@@ -5,6 +5,11 @@
       "command": "npx",
       "disabled": true
     },
+    "chrome-devtools": {
+      "command": "npx",
+      "disabled": false,
+      "args": ["-y", "chrome-devtools-mcp@latest"]
+    },
     "fetch": {
       "args": ["mcp-server-fetch"],
       "command": "uvx",
@@ -31,12 +36,14 @@
       "url": "https://api.githubcopilot.com/mcp/"
     },
     "memory": {
+      "disabled": true,
       "args": ["-y", "@modelcontextprotocol/server-memory"],
-      "command": "npx 启动后占用cpu，添加此备注仅用于让mcp不工作"
+      "command": "npx"
     },
     "playwright": {
+      "disabled": true,
       "args": ["@playwright/mcp@latest"],
-      "command": "npx 启动后占用cpu，添加此备注仅用于让mcp不工作"
+      "command": "npx"
     },
     "postgres": {
       "args": [
@@ -53,8 +60,9 @@
       "disabled": true
     },
     "sequentialthinking": {
+      "disabled": true,
       "args": ["-y", "@modelcontextprotocol/server-sequential-thinking"],
-      "command": "npx 启动后占用cpu，添加此备注仅用于让mcp不工作"
+      "command": "npx"
     },
     "sqlite": {
       "args": ["mcp-server-sqlite", "--db-path", "${DB_PATH}"],
@@ -62,11 +70,13 @@
       "disabled": true
     },
     "time": {
+      "disabled": true,
       "args": ["mcp-server-time"],
       "command": "uvx"
     },
     "mysql": {
       "command": "uv",
+      "disabled": true,
       "args": [
         "--directory",
         "path/to/mysql_mcp_server",
@@ -81,11 +91,36 @@
         "MYSQL_DATABASE": "your_database"
       }
     },
-    "baidu-maps": {
-      "command": "bash ~/bin/mcp-baidumaps.sh",
+    "baidu-map": {
+      "command": "npx",
+      "disabled": true,
+      "args": ["-y", "@baidumap/mcp-server-baidu-map"],
       "env": {
-        "BAIDU_MAPS_API_KEY": "<YOUR_API_KEY>"
+        "BAIDU_MAP_API_KEY": "H1APW0Sjmg9rIwyH1vhSXnjFcvlH5soT"
       }
+    },
+    "amap-maps": {
+      "args": ["-y", "@amap/amap-maps-mcp-server"],
+      "command": "npx",
+      "disabled": true,
+      "env": {
+        "AMAP_MAPS_API_KEY": "13d6f369f2d1014b804af5c0c4bb2454"
+      }
+    },
+    "drawio": {
+      "command": "npx",
+      "disabled": true,
+      "args": ["-y", "drawio-mcp-server", "--extension-port", "10688"]
+    },
+    "weather": {
+      "command": "npx",
+      "disabled": true,
+      "args": ["-y", "@mariox/weather-mcp-server"]
+    },
+    "calculator": {
+      "command": "uv",
+      "args": ["run", "server.py"],
+      "cwd": "/media/mxlei/data/code/ai-mcp/mcp-demo"
     }
   }
 }

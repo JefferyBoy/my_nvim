@@ -2,6 +2,14 @@ require("base.environment")
 require("base.options")
 require("base.lazy")
 require("base.mappings")
+require("configs.neovide")
+
+-- 当如果有终端类型的buffer的时候，进入insert模式
+if vim.api.nvim_buf_get_option(0, "buftype") == "terminal" then
+	vim.defer_fn(function()
+		vim.cmd("startinsert")
+	end, 200)
+end
 
 -- 设置文件类型检测
 -- vim.cmd([[
