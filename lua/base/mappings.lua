@@ -133,7 +133,7 @@ map(toggle_modes, "<A-c>", function()
     -- cli命令：“claude --continue” "opencode -c" "gemini" "docker-aiwork.sh"
 		-- local cmd = "docker-aiwork.sh claude"
 		-- local cmd = "docker-aiwork.sh qodercli --dangerously-skip-permissions"
-		local cmd = "docker-aiwork.sh opencode"
+		local cmd = "docker-aiwork.sh traecli"
 		require("toggleterm.terminal").get(10):send(cmd, true)
 		-- 延迟一段时间后再执行命令
 		-- vim.defer_fn(function()
@@ -219,11 +219,15 @@ map("n", "<C-m>", "<cmd>AerialToggle! right<CR>")
 map("n", "<CR>", "<cmd>AerialNext<CR>", { buffer = 0 })
 vim.keymap.del("n", "<CR>")
 
--- 任务管理obverseer
+-- 任务管理overseer
 map("n", "<leader>tt", "<CMD>OverseerToggle<CR>")
-map("n", "<leader>tr", "<CMD>OverseerRun<CR>")
+map("n", "<F4>", "<CMD>OverseerToggle<CR>")
+-- map("n", "<leader>tr", "<CMD>OverseerRun<CR>")
+map("n", "<leader>tr", "<CMD>Telescope overseer run<CR>")
+map("n", "<F3>", "<CMD>Telescope overseer run<CR>") -- 自定义telescope picker方便查找task来运行，功能和OverseerRun是一样的
 map("n", "<leader>tR", "<CMD>OverseerRestartLast<CR>")
-map("n", "<leader>tc", "<CMD>OverseerRunCmd<CR>")
+map("n", "<leader>ts", "<CMD>OverseerRunShell<CR>")
+-- map("n", "<F4>", "<CMD>Telescope overseer tasks<CR>")
 
 -- nvim-jdtls
 -- map("n", "<C-A-o>", require("jdtls").organize_imports)

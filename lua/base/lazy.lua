@@ -330,7 +330,7 @@ local plugins = {
 		"stevearc/overseer.nvim",
 		config = function()
 			require("overseer").setup({
-				templates = require("overseer.template.user.tasks"),
+				templates = require("overseer.template.tasks"),
 			})
 			-- 添加一个再次执行上一次任务的命令
 			vim.api.nvim_create_user_command("OverseerRestartLast", function()
