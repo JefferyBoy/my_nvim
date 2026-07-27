@@ -1,6 +1,6 @@
 return {
 	"builtin",
-	"user.code_run",
+	-- "user.code_run",
 	"user.cmake_build",
 	"user.cmake_build_run",
 	"user.cmake_configure",

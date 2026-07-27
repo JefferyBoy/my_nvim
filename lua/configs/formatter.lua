@@ -29,7 +29,14 @@ require("formatter").setup({
 		vue = require("formatter.defaults").prettier,
 		javascript = require("formatter.defaults").prettierd,
 		javascriptreact = require("formatter.defaults").prettierd,
-		json = require("formatter.defaults").prettierd,
+		json = {
+			exe = "jq",
+			args = {
+				"--indent", "2",
+				"."
+			},
+			stdin = true,
+		},
 		markdown = require("formatter.defaults").prettierd,
 		java = require("formatter.filetypes.java").clangformat,
 		kotlin = require("formatter.filetypes.kotlin").ktlint,
