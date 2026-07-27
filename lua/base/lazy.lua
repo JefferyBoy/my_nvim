@@ -141,7 +141,15 @@ local plugins = {
 		version = "^1.7.0",
 	},
 	-- 终端
-	{ "akinsho/toggleterm.nvim", version = "*", config = true },
+	{
+		"akinsho/toggleterm.nvim",
+		version = "*",
+		config = function()
+			require("toggleterm").setup({
+				shell = "zsh",
+			})
+		end,
+	},
 	-- 括号引号等成对符号处理
 	{
 		"windwp/nvim-autopairs",
@@ -303,20 +311,20 @@ local plugins = {
 		end,
 	},
 	-- 代码大纲outline
-	{
-		"stevearc/aerial.nvim",
-		dependencies = {
-			"nvim-treesitter/nvim-treesitter",
-			"nvim-tree/nvim-web-devicons",
-		},
-		config = function()
-			require("aerial").setup({
-				-- keymaps = {
-				-- 	["<CR>"] = false,
-				-- },
-			})
-		end,
-	},
+	-- {
+	-- 	"stevearc/aerial.nvim",
+	-- 	dependencies = {
+	-- 		"nvim-treesitter/nvim-treesitter",
+	-- 		"nvim-tree/nvim-web-devicons",
+	-- 	},
+	-- 	config = function()
+	-- 		require("aerial").setup({
+	-- 			-- keymaps = {
+	-- 			-- 	["<CR>"] = false,
+	-- 			-- },
+	-- 		})
+	-- 	end,
+	-- },
 	-- 任务管理
 	{
 		"stevearc/overseer.nvim",
@@ -388,15 +396,15 @@ local plugins = {
 		},
 	},
 	-- 支持显示meriad流程图
-	{
-		"3rd/diagram.nvim",
-		dependencies = {
-			{ "3rd/image.nvim", opts = {} },
-		},
-		config = function()
-			require("configs.diagram")
-		end,
-	},
+	-- {
+	-- 	"3rd/diagram.nvim",
+	-- 	dependencies = {
+	-- 		{ "3rd/image.nvim", opts = {} },
+	-- 	},
+	-- 	config = function()
+	-- 		require("configs.diagram")
+	-- 	end,
+	-- },
 	-- 启动页
 	-- {
 	-- 	"nvimdev/dashboard-nvim",
@@ -508,8 +516,6 @@ local plugins = {
 	"JefferyBoy/keyword_search.nvim",
 	-- adb dumpsys分析
 	"JefferyBoy/adb_dumpsys.nvim",
-	-- 内建终端
-	"akinsho/toggleterm.nvim",
 	-- {
 	-- 	"JefferyBoy/nvterm",
 	-- 	dependencies = "akinsho/toggleterm.nvim",
