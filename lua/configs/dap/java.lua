@@ -84,8 +84,9 @@ local get_project_name_from_dot_project = function()
 end
 
 -- 注册一个任务模板
-local android_debug_forward_task = "adb_forward_for_java_debug"
+local android_debug_forward_task = "_adb_forward_for_java_debug"
 
+-- 注册一个overseer的task，配置查看：overseer.Task
 require("overseer").register_template({
 	condition = {
 		callback = function()
@@ -97,6 +98,8 @@ require("overseer").register_template({
 			end
 		end,
 	},
+  -- 标识为这个task是从另外一个task来生产的
+  ephemeral = true,
 	name = android_debug_forward_task,
 	params = {
 		pid = {

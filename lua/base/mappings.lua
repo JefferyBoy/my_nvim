@@ -226,7 +226,7 @@ map("n", "<F4>", "<CMD>OverseerToggle<CR>")
 map("n", "<leader>tr", "<CMD>Telescope overseer run<CR>")
 map("n", "<F3>", "<CMD>Telescope overseer run<CR>") -- 自定义telescope picker方便查找task来运行，功能和OverseerRun是一样的
 map("n", "<leader>tR", "<CMD>OverseerRestartLast<CR>")
-map("n", "<leader>ts", "<CMD>OverseerRunShell<CR>")
+map("n", "<leader>ts", "<CMD>OverseerShell<CR>")
 -- map("n", "<F4>", "<CMD>Telescope overseer tasks<CR>")
 
 -- nvim-jdtls
