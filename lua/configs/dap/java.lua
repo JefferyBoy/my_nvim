@@ -115,6 +115,12 @@ require("overseer").register_template({
 dap.configurations.java = {
 	{
 		type = "java",
+		request = "launch",
+		name = "Launch Java File",
+    mainClass = "${fileBasenameNoExtension}",
+	},
+	{
+		type = "java",
 		request = "attach",
 		name = "Attach Java Debug",
 		hostName = "127.0.0.1",
