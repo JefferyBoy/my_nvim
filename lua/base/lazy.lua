@@ -427,24 +427,6 @@ local plugins = {
 			require("alpha").setup(require("alpha.themes.startify").config)
 		end,
 	},
-	-- 历史项目切换
-	{
-		"ahmedkhalf/project.nvim",
-		config = function()
-			require("project_nvim").setup({
-				manual_mode = true,
-				detection_methods = { "lsp", "pattern" },
-				patterns = { ".git", "Makefile", "package.json", "CMakeLists.txt", "Android.bp" },
-				ignore_lsp = {},
-				exclude_dirs = {},
-				show_hidden = false,
-				silent_chdir = true,
-				scope_chdir = "global",
-				datapath = vim.fn.stdpath("data"),
-			})
-			require("telescope").load_extension("projects")
-		end,
-	},
 	-- 侧边滚动条scrollbar
 	{
 		"petertriho/nvim-scrollbar",
@@ -525,8 +507,17 @@ local plugins = {
 	-- 		})
 	-- 	end,
 	-- },
+	-- 项目快速查找、切换
+	{
+		"JefferyBoy/project-list.nvim",
+    dependencies = { "nvim-telescope/telescope.nvim" },
+		config = function()
+			require("project-list").setup()
+		end,
+	},
 	-- 代码提示速度快，准确度、其它功能不强
-	require("configs.ai.fittencode"),
+	-- require("configs.ai.fittencode"),
+	-- require("configs.ai.minuet-ai").nvim_cmp_config,
 	-- 支持openai、ollama、deepseek、qwen等各模型，功能强大、可定制化
 	require("configs.ai.codecompanion").lazy_config,
 	-- require("configs.ai.codeium"),

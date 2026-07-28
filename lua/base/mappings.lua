@@ -76,7 +76,7 @@ if ok then
 	map("n", "<leader>fb", builtin.buffers, { desc = "find buffers" })
 	map("n", "<leader>fh", builtin.help_tags, { desc = "find help tags" })
 	map("n", "<leader>ft", "<cmd>Telescope colorscheme<CR>")
-	map("n", "<leader>fp", "<cmd>Telescope projects<CR>")
+	map("n", "<leader>fp", "<cmd>ProjectListOpen<CR>")
 	map("n", "<leader>fB", "<cmd>Telescope bookmarks<CR>")
 	-- map("n", "<leader>fm", builtin.marks)
 	map("n", "<f1>", builtin.commands)
