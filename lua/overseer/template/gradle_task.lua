@@ -6,7 +6,12 @@
 --   等 variant 爆炸的中间产物任务。
 -- - gradle 的 group 会映射到 overseer TAG（如 Build → TAG.BUILD），
 --   可通过 `OverseerRun BUILD` 等命令过滤。
--- 解析结果按 gradlew 路径缓存，同项目下复用。
+-- 缓存机制：
+--   - 缓存文件保存在 stdpath("data")/overseer/gradle_tasks/ 目录下，
+--     文件名由工作目录路径转换而来（斜杠转下划线，如 /home/mxlei/projects → _home_mxlei_projects.txt）
+--   - 以当前 git commit hash 作为缓存版本标识，commit 未变更时直接复用缓存结果，
+--     避免重复执行 gradlew tasks 命令（该命令通常耗时较长）
+--   - 非 git 仓库或获取 commit 失败时不使用缓存，每次重新执行命令
 
 local constants = require("overseer.constants")
 local overseer = require("overseer")
@@ -19,6 +24,61 @@ local GROUP_TO_TAGS = {
   ["Verification"] = { TAG.TEST },
   ["Application"] = { TAG.RUN },
 }
+
+-- 获取缓存目录路径
+local function get_cache_dir()
+  local data_path = vim.fn.stdpath("data")
+  local cache_dir = vim.fs.joinpath(data_path, "overseer", "gradle_tasks")
+  vim.fn.mkdir(cache_dir, "p")
+  return cache_dir
+end
+
+-- 根据cwd生成缓存文件名，将斜杠转为下划线
+local function get_cache_file(cwd)
+  local cache_dir = get_cache_dir()
+  local filename = cwd:gsub("/", "_") .. ".txt"
+  return vim.fs.joinpath(cache_dir, filename)
+end
+
+-- 获取当前目录的git commit hash
+local function get_git_commit(cwd)
+  local result = vim.system(
+    { "git", "rev-parse", "HEAD" },
+    { cwd = cwd, text = true }
+  ):wait()
+  if result.code == 0 then
+    return vim.trim(result.stdout)
+  end
+  return nil
+end
+
+-- 从缓存文件读取tasks
+local function read_cache(cache_file)
+  local ok, data = pcall(function()
+    local f = io.open(cache_file, "r")
+    if not f then return nil end
+    local content = f:read("*a")
+    f:close()
+    return vim.json.decode(content)
+  end)
+  if ok and data then
+    return data
+  end
+  return nil
+end
+
+-- 写入tasks到缓存文件
+local function write_cache(cache_file, commit, groups)
+  local data = {
+    commit = commit,
+    groups = groups,
+  }
+  local f = io.open(cache_file, "w")
+  if f then
+    f:write(vim.json.encode(data))
+    f:close()
+  end
+end
 
 ---@param opts overseer.SearchParams
 ---@return nil|string
@@ -125,6 +185,55 @@ local function parse_gradle_tasks(output)
   return groups
 end
 
+-- 将groups转换为overseer模板列表
+local function groups_to_templates(groups, cwd)
+  local ret = {}
+
+  -- 按 group 名排序，保证 UI 中顺序稳定
+  local group_names = vim.tbl_keys(groups)
+  table.sort(group_names)
+
+  for _, group in ipairs(group_names) do
+    local tasks = groups[group]
+    table.sort(tasks, function(a, b)
+      return a.short < b.short
+    end)
+
+    for _, task in ipairs(tasks) do
+      -- 多模块项目里 full 可能是 ":sub:build"，去掉前导冒号作为显示名
+      local display = task.full:gsub("^:", "")
+      table.insert(ret, {
+        name = string.format("Gradle / %s / %s", group, display),
+        desc = task.desc,
+        tags = GROUP_TO_TAGS[group],
+        params = {
+          extra_params = {
+            type = "string",
+            desc = "Add extra parameter(s)",
+            optional = true,
+            order = 1,
+          },
+        },
+        builder = function(params)
+          local args = { task.full }
+          if params.extra_params and params.extra_params ~= "" then
+            for p in params.extra_params:gmatch("%S+") do
+              table.insert(args, p)
+            end
+          end
+          return {
+            cmd = "./gradlew",
+            args = args,
+            cwd = cwd,
+          }
+        end,
+      })
+    end
+  end
+
+  return ret
+end
+
 ---@type overseer.TemplateFileProvider
 return {
   cache_key = function(opts)
@@ -136,7 +245,19 @@ return {
       return "Not gradle project"
     end
     local cwd = vim.fs.dirname(gradlew)
+    local cache_file = get_cache_file(cwd)
+    local current_commit = get_git_commit(cwd)
 
+    -- 检查缓存
+    if current_commit then
+      local cached = read_cache(cache_file)
+      if cached and cached.commit == current_commit then
+        -- 缓存命中，直接返回
+        return cb(groups_to_templates(cached.groups, cwd))
+      end
+    end
+
+    -- 缓存未命中，执行gradlew获取tasks
     overseer.builtin.system(
       { "./gradlew", "tasks", "--all", "--console=plain" },
       {
@@ -146,54 +267,17 @@ return {
       },
       vim.schedule_wrap(function(out)
         if out.code ~= 0 then
+          vim.notify("Error running 'gradlew tasks'", vim.log.levels.ERROR)
           return cb(out.stderr or out.stdout or "Error running 'gradlew tasks'")
         end
 
         local groups = parse_gradle_tasks(out.stdout)
-        local ret = {}
-
-        -- 按 group 名排序，保证 UI 中顺序稳定
-        local group_names = vim.tbl_keys(groups)
-        table.sort(group_names)
-
-        for _, group in ipairs(group_names) do
-          local tasks = groups[group]
-          table.sort(tasks, function(a, b)
-            return a.short < b.short
-          end)
-
-          for _, task in ipairs(tasks) do
-            -- 多模块项目里 full 可能是 ":sub:build"，去掉前导冒号作为显示名
-            local display = task.full:gsub("^:", "")
-            table.insert(ret, {
-              name = string.format("Gradle / %s / %s", group, display),
-              desc = task.desc,
-              tags = GROUP_TO_TAGS[group],
-              params = {
-                extra_params = {
-                  type = "string",
-                  desc = "Add extra parameter(s)",
-                  optional = true,
-                  order = 1,
-                },
-              },
-              builder = function(params)
-                local args = { task.full }
-                if params.extra_params and params.extra_params ~= "" then
-                  for p in params.extra_params:gmatch("%S+") do
-                    table.insert(args, p)
-                  end
-                end
-                return {
-                  cmd = "./gradlew",
-                  args = args,
-                  cwd = cwd,
-                }
-              end,
-            })
-          end
+        -- 保存到缓存
+        if current_commit then
+          write_cache(cache_file, current_commit, groups)
         end
 
+        local ret = groups_to_templates(groups, cwd)
         cb(ret)
       end)
     )
