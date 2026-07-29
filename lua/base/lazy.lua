@@ -298,6 +298,16 @@ local plugins = {
 	-- 消息提示
 	{
 		"rcarriga/nvim-notify",
+		config = function()
+      -- 设置vim.notify为nvim-notify来作为通知处理器
+      vim.notify = require("notify")
+			require("notify").setup({
+				-- 位置可以是 "top_right", "top_left", "bottom_right", "bottom_left" 等
+				stages = "fade_in_slide_out",
+				-- 3秒后自动消失
+				timeout = 3000,
+			})
+		end,
 	},
 	-- 翻译
 	{
@@ -510,7 +520,7 @@ local plugins = {
 	-- 项目快速查找、切换
 	{
 		"JefferyBoy/project-list.nvim",
-    dependencies = { "nvim-telescope/telescope.nvim" },
+		dependencies = { "nvim-telescope/telescope.nvim" },
 		config = function()
 			require("project-list").setup()
 		end,
