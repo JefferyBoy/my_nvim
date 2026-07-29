@@ -108,6 +108,7 @@ require("overseer").register_template({
 		},
 	},
 	builder = function(params)
+    vim.fn.system("adb forward --remove tcp:" .. java_debug_port)
 		return {
 			cmd = { "sh", "-c", string.format("adb forward tcp:%d jdwp:%s", java_debug_port, params.pid) },
 			name = "Android adb Forward for Java Debug",

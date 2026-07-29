@@ -169,7 +169,7 @@ if ok then
 	map("n", "<F8>", dap.step_over, { desc = "dap step over" })
 	map("n", "<F9>", dap.continue, { desc = "dap continue" })
 	map("n", "<F10>", dap.step_out, { desc = "dap step out" })
-	map("n", "<leader>db", dap.toggle_breakpoint, { desc = "dap toggle breakpoint" })
+	map("n", "<leader>db", dap.toggle_breakpoint, { desc = "dap breakpoint" })
 	map("n", "<leader>dB", function()
 		-- 条件断点表达式，比如：x > 10
 		local condition = vim.fn.input("Breakpoint Condition: ")
@@ -186,7 +186,7 @@ if ok then
 		end
 
 		dap.set_breakpoint(condition, condition_hit, logMsg)
-	end, { desc = "dap toggle breakpoint" })
+	end, { desc = "dap breakpoint condition" })
 	-- map("n", "<leader>dB", dap.clear_breakpoints, { desc = "dap clear breakpoints" })
 	map("n", "<leader>dl", function()
 		dap.list_breakpoints(true)
