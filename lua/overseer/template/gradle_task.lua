@@ -8,14 +8,21 @@
 --   可通过 `OverseerRun BUILD` 等命令过滤。
 -- 缓存机制：
 --   - 缓存文件保存在 stdpath("data")/overseer/gradle_tasks/ 目录下，
---     文件名由工作目录路径转换而来（斜杠转下划线，如 /home/mxlei/projects → _home_mxlei_projects.txt）
+--     文件名由工作目录路径+当前分支名转换而来（斜杠转下划线，如 /home/mxlei/projects@master → _home_mxlei_projects@master.txt）
 --   - 以当前 git commit hash 作为缓存版本标识，commit 未变更时直接复用缓存结果，
 --     避免重复执行 gradlew tasks 命令（该命令通常耗时较长）
---   - 非 git 仓库或获取 commit 失败时不使用缓存，每次重新执行命令
+--   - 切换分支时会使用独立的缓存文件，不会覆盖其他分支的缓存，切回原分支可直接复用
+--   - 非 git 仓库或获取 commit/分支失败时不使用缓存，每次重新执行命令
 
 local constants = require("overseer.constants")
 local overseer = require("overseer")
 local TAG = constants.TAG
+
+-- 内存缓存：同一个nvim会话内避免重复读文件/解析
+-- 两种状态：
+--   1. 已完成：{ commit = xxx, templates = xxx }
+--   2. 加载中：{ pending = true }
+local memory_cache = {}
 
 -- 把 gradle 的 group 名映射到 overseer TAG（用于 OverseerRun BUILD 等过滤命令）
 local GROUP_TO_TAGS = {
@@ -33,23 +40,29 @@ local function get_cache_dir()
   return cache_dir
 end
 
--- 根据cwd生成缓存文件名，将斜杠转为下划线
-local function get_cache_file(cwd)
+-- 根据cwd和分支名生成缓存文件名，将斜杠转为下划线
+local function get_cache_file(cwd, branch)
   local cache_dir = get_cache_dir()
-  local filename = cwd:gsub("/", "_") .. ".txt"
+  local filename = cwd:gsub("/", "_") .. "@" .. branch:gsub("/", "_") .. ".txt"
   return vim.fs.joinpath(cache_dir, filename)
 end
 
--- 获取当前目录的git commit hash
-local function get_git_commit(cwd)
-  local result = vim.system(
+-- 获取当前目录的git commit hash和分支名
+local function get_git_info(cwd)
+  -- 获取commit hash
+  local commit_result = vim.system(
     { "git", "rev-parse", "HEAD" },
     { cwd = cwd, text = true }
   ):wait()
-  if result.code == 0 then
-    return vim.trim(result.stdout)
-  end
-  return nil
+  -- 获取分支名
+  local branch_result = vim.system(
+    { "git", "rev-parse", "--abbrev-ref", "HEAD" },
+    { cwd = cwd, text = true }
+  ):wait()
+  
+  local commit = commit_result.code == 0 and vim.trim(commit_result.stdout) or nil
+  local branch = branch_result.code == 0 and vim.trim(branch_result.stdout) or nil
+  return commit, branch
 end
 
 -- 从缓存文件读取tasks
@@ -245,18 +258,37 @@ return {
       return "Not gradle project"
     end
     local cwd = vim.fs.dirname(gradlew)
-    local cache_file = get_cache_file(cwd)
-    local current_commit = get_git_commit(cwd)
+    local current_commit, current_branch = get_git_info(cwd)
 
-    -- 检查缓存
-    if current_commit then
+    -- 检查缓存：先查内存缓存，再查文件缓存
+    local cache_key
+    if current_commit and current_branch then
+      cache_key = cwd .. "@" .. current_branch
+      local mem_entry = memory_cache[cache_key]
+      -- 内存缓存已完成，直接返回
+      if mem_entry and not mem_entry.pending and mem_entry.commit == current_commit then
+        return cb(mem_entry.templates)
+      end
+      -- 已经在加载中，提示用户后直接返回，不加入等待队列
+      if mem_entry and mem_entry.pending then
+        vim.notify("Gradlew tasks is already fetching in background, please wait.", vim.log.levels.INFO)
+        return cb({})
+      end
+      -- 文件缓存命中
+      local cache_file = get_cache_file(cwd, current_branch)
       local cached = read_cache(cache_file)
       if cached and cached.commit == current_commit then
-        -- 缓存命中，直接返回
-        return cb(groups_to_templates(cached.groups, cwd))
+        local templates = groups_to_templates(cached.groups, cwd)
+        memory_cache[cache_key] = { commit = current_commit, templates = templates }
+        return cb(templates)
       end
     end
 
+    vim.notify("Running fetch gradlew tasks in background.", vim.log.levels.INFO)
+    -- 标记为加载中，避免重复请求
+    if cache_key then
+      memory_cache[cache_key] = { pending = true }
+    end
     -- 缓存未命中，执行gradlew获取tasks
     overseer.builtin.system(
       { "./gradlew", "tasks", "--all", "--console=plain" },
@@ -268,16 +300,26 @@ return {
       vim.schedule_wrap(function(out)
         if out.code ~= 0 then
           vim.notify("Error running 'gradlew tasks'", vim.log.levels.ERROR)
+          -- 加载失败，清除pending标记，允许下次重试
+          if cache_key then
+            memory_cache[cache_key] = nil
+          end
           return cb(out.stderr or out.stdout or "Error running 'gradlew tasks'")
         end
 
         local groups = parse_gradle_tasks(out.stdout)
+        local ret = groups_to_templates(groups, cwd)
+
         -- 保存到缓存
-        if current_commit then
+        if cache_key then
+          local cache_file = get_cache_file(cwd, current_branch)
+          -- 写入内存缓存（替换pending状态）
+          memory_cache[cache_key] = { commit = current_commit, templates = ret }
+          -- 写入文件缓存
           write_cache(cache_file, current_commit, groups)
         end
 
-        local ret = groups_to_templates(groups, cwd)
+        vim.notify("Success fetch gradlew tasks.", vim.log.levels.INFO)
         cb(ret)
       end)
     )
