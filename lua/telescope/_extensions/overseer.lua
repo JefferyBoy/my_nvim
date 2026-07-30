@@ -65,10 +65,11 @@ local function make_template_entry(opts)
 	end
 
 	return function(tmpl)
+    local tags = tmpl.tags and table.concat(tmpl.tags, "") or ""
 		return {
 			value = tmpl,
 			display = make_display,
-			ordinal = tmpl.name,
+			ordinal = tags .. " " .. tmpl.name,
 			name = tmpl.name,
 		}
 	end
