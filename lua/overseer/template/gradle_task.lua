@@ -227,6 +227,12 @@ local function groups_to_templates(groups, cwd)
             order = 1,
           },
         },
+        dependencies {
+          open_output = {
+            -- 运行任务时自动打开输出显示，否则就在后台运行
+            focus = true,
+          },
+        },
         builder = function(params)
           local args = { task.full }
           if params.extra_params and params.extra_params ~= "" then
