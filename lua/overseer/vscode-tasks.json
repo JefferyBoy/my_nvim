@@ -1,0 +1,64 @@
+{
+  "version": "2.0.0",
+  "linux": {
+    "shell": {
+      "executable": "bash"
+    }
+  },
+  "inputs": [
+    {
+      "id": "targetDir",
+      "type": "promptString",
+      "description": "请输入要处理的文件目录"
+    },
+    {
+      "id": "dirPath2",
+      "type": "pickString",
+      "description": "选择目标目录",
+      "options": ["src", "test", "docs"]
+    }
+  ],
+  "tasks": [
+    {
+      "label": "./gradlew app:assembleDebug",
+      "type": "shell",
+      "command": "./gradlew",
+      "args": [
+        "app:assembleDebug"
+      ],
+      "group": "build",
+      "detail": "编译debug包",
+      "probleMatcher": [],
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "presentation": {
+        "reveal": "always",
+        "focus": true,
+        "panel": "shared",
+        "showReuseMessage": false,
+        "clear": false
+      }
+    },
+    {
+      "label": "run debug",
+      "type": "shell",
+      "command": "adb install app-debug.apk && echo \"运行成功\"",
+      "args": [],
+      "group": "run",
+      "detail": "编译debug包并推送到设备重启服务",
+      "probleMatcher": [],
+      "options": {
+        "cwd": "${workspaceFolder}/app/build/outputs/apk/debug"
+      },
+      "dependsOn": "./gradlew app:assembleDebug",
+      "presentation": {
+        "reveal": "always",
+        "focus": true,
+        "panel": "shared",
+        "showReuseMessage": false,
+        "clear": false
+      }
+    }
+  ]
+}
