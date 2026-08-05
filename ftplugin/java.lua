@@ -15,5 +15,11 @@ local function is_aosp_dir(dir)
 	return true
 end
 
-local config = require("configs.lsp-jdtls").config
+local config = {}
+if is_aosp_dir(vim.fn.getcwd()) then
+  config = require("configs.lsp-jdtls").config_eclipse
+else
+  config = require("configs.lsp-jdtls").config
+end
+
 require("jdtls").start_or_attach(config)
