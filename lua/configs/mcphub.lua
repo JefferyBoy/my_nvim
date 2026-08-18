@@ -57,7 +57,7 @@ local setup = {
 		file_path = vim.fn.stdpath("data") .. "/mcphub.log",
 	},
 	on_ready = function()
-		vim.notify("MCP Hub backend server is initialized and ready.", vim.log.levels.INFO)
+		-- vim.notify("MCP Hub backend server is initialized and ready.", vim.log.levels.INFO)
 	end,
 }
 

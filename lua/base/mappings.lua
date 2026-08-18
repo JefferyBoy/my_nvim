@@ -99,10 +99,10 @@ map("n", "<leader>gb", "<cmd>GitDiffFileByBranch<CR>", { desc = "git file diff b
 --lspconfig
 local lsp = vim.lsp
 map("n", "K", lsp.buf.hover)
-map("n", "gd", lsp.buf.definition)
-map("n", "gi", lsp.buf.implementation)
-map("n", "gr", lsp.buf.references)
-map("n", "gq", vim.diagnostic.setloclist)
+map("n", "gd", lsp.buf.definition, { desc = "go to definition" })
+map("n", "gi", lsp.buf.implementation, { desc = "go to implementation" })
+map("n", "gr", lsp.buf.references, { desc = "go to references" })
+map("n", "gq", vim.diagnostic.setloclist, { desc = "go to setloclist" })
 map("n", "gh", function()
 	lsp.buf.typehierarchy("supertypes")
 end, { desc = "super type hierarchy" })
@@ -114,12 +114,12 @@ map("n", "<A-i>", lsp.buf.incoming_calls)
 map("n", "<A-o>", lsp.buf.outgoing_calls)
 -- map("n", "<A-s>", lsp.buf.signature_help)
 -- map("n", "<leader>fs", lsp.buf.workspace_symbol, tbl_extend(ops, { desc = 'workspace symbol' }))
--- map('n', '<leader>fm', lsp.buf.format, tbl_extend(ops, { desc = 'format' }))
--- map("n", "<leader>wa", lsp.buf.add_workspace_folder, { desc = "add workspace folder" })
--- map("n", "<leader>wr", lsp.buf.remove_workspace_folder, { desc = "remove workspace folder" })
--- map("n", "<leader>wl", function()
--- 	print(vim.inspect(lsp.buf.list_workspace_folders()))
--- end, { desc = "list workspace folders" })
+map('n', '<leader>fm', lsp.buf.format, { desc = 'format' })
+map("n", "<leader>wa", lsp.buf.add_workspace_folder, { desc = "add workspace folder" })
+map("n", "<leader>wr", lsp.buf.remove_workspace_folder, { desc = "remove workspace folder" })
+map("n", "<leader>wl", function()
+	print(vim.inspect(lsp.buf.list_workspace_folders()))
+end, { desc = "list workspace folders" })
 
 --终端toogleterm.nvim
 local toggle_modes = { "n", "t" }
@@ -130,10 +130,12 @@ map(toggle_modes, "<A-c>", function()
 		-- 终端不存在，创建并执行命令
 		-- vim.cmd("10ToggleTerm direction=horizontal")
 		vim.cmd("10ToggleTerm direction=vertical size=60")
-    -- cli命令：“claude --continue” "opencode -c" "gemini" "docker-aiwork.sh"
+		-- cli命令：“claude --continue” "opencode -c" "gemini" "docker-aiwork.sh"
 		-- local cmd = "docker-aiwork.sh claude"
 		-- local cmd = "docker-aiwork.sh qodercli --dangerously-skip-permissions"
-		local cmd = "docker-aiwork.sh traecli"
+		-- local cmd = "docker-aiwork.sh traecli"
+		-- local cmd = "docker-aiwork.sh opencode"
+		local cmd = "docker-aiwork.sh qodercli"
 		require("toggleterm.terminal").get(10):send(cmd, true)
 		-- 延迟一段时间后再执行命令
 		-- vim.defer_fn(function()
@@ -260,8 +262,7 @@ if ok then
 	map(n, "<leader>cw", "<cmd>CodeCompanion /workflow<CR>")
 	map(nx, "<leader>cs", "<cmd>CodeCompanion /translate<CR>")
 	vim.keymap.set("n", "<leader>cg", function()
-    codecompanion.context.
-		codecompanion.adapters.codegen({
+		codecompanion.context.codecompanion.adapters.codegen({
 			context = codecompanion.context.from_buffer(),
 			instruction = "Complete this function",
 		})

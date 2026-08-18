@@ -28,7 +28,7 @@ local plugins = {
 	-- telescope显示各种窗口
 	{
 		"nvim-telescope/telescope.nvim",
-		tag = "0.1.6",
+		-- tag = "v0.2.2",
 		dependencies = {
 			"nvim-lua/plenary.nvim",
 			"jonarrien/telescope-cmdline.nvim",
@@ -341,6 +341,21 @@ local plugins = {
 		config = function()
 			require("overseer").setup({
 				templates = require("overseer.template.tasks"),
+				-- 移除 on_complete_dispose，让任务在 nvim 运行期间保留不被自动清除
+				component_aliases = {
+					default = {
+						"on_exit_set_status",
+						"on_complete_notify",
+					},
+					default_vscode = {
+						"default",
+						"on_result_diagnostics",
+					},
+					default_builtin = {
+						"on_exit_set_status",
+						{ "unique", soft = true },
+					},
+				},
 			})
 			-- 添加一个再次执行上一次任务的命令
 			vim.api.nvim_create_user_command("OverseerRestartLast", function()
@@ -466,17 +481,17 @@ local plugins = {
 		build = "./install.sh",
 	},
 	-- 支持mcp
-	{
-		"ravitemer/mcphub.nvim",
-		dependencies = {
-			"nvim-lua/plenary.nvim",
-			"nvim-telescope/telescope.nvim",
-		},
-		build = "npm install -g mcp-hub@latest",
-		config = function()
-			require("configs.mcphub")
-		end,
-	},
+	-- {
+	-- 	"ravitemer/mcphub.nvim",
+	-- 	dependencies = {
+	-- 		"nvim-lua/plenary.nvim",
+	-- 		"nvim-telescope/telescope.nvim",
+	-- 	},
+	-- 	build = "npm install -g mcp-hub@latest",
+	-- 	config = function()
+	-- 		require("configs.mcphub")
+	-- 	end,
+	-- },
 	-- 书签管理
 	{
 		"JefferyBoy/bookmark_nvim",

@@ -115,7 +115,7 @@ M.lazy_config = {
 							env = {
 								api_key = vim.env.ONE_API_KEY,
 							},
-							url = "http://127.0.0.1:3000/v1/chat/completions",
+							url = "http://127.0.0.1:20128/v1/chat/completions",
 							schema = {
 								model = {
 									default = oneapi.get_current_model,
