@@ -217,9 +217,8 @@ end)
 --代码outline
 map("n", "{", "<cmd>AerialPrev<CR>", { buffer = 0 })
 map("n", "}", "<cmd>AerialNext<CR>", { buffer = 0 })
-map("n", "<C-m>", "<cmd>AerialToggle! right<CR>")
-map("n", "<CR>", "<cmd>AerialNext<CR>", { buffer = 0 })
-vim.keymap.del("n", "<CR>")
+map("n", "<C-,>", "<cmd>AerialToggle! right<CR>")
+-- map("n", "<CR>", "<cmd>AerialNext<CR>", { buffer = 0 })
 
 -- 任务管理overseer
 map("n", "<leader>tt", "<CMD>OverseerToggle<CR>")
@@ -271,3 +270,6 @@ end
 
 -- bookmark_nvim书签保存
 map("n", "<C-b>", "<cmd>BookmarkToggleSideBar<CR>")
+-- SideMarks.nvim断点和mark侧边栏
+map("n", "<C-m>", "<cmd>SideMarksToggle<CR>")
+vim.keymap.del("n", "<CR>") -- 终端中ctrl+m和Enter是同一个控制字符，会出现冲突，当使用c-m快捷键的时候要调用这行删除CR的键

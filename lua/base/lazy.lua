@@ -321,20 +321,20 @@ local plugins = {
 		end,
 	},
 	-- 代码大纲outline
-	-- {
-	-- 	"stevearc/aerial.nvim",
-	-- 	dependencies = {
-	-- 		"nvim-treesitter/nvim-treesitter",
-	-- 		"nvim-tree/nvim-web-devicons",
-	-- 	},
-	-- 	config = function()
-	-- 		require("aerial").setup({
-	-- 			-- keymaps = {
-	-- 			-- 	["<CR>"] = false,
-	-- 			-- },
-	-- 		})
-	-- 	end,
-	-- },
+	{
+		"stevearc/aerial.nvim",
+		dependencies = {
+			"nvim-treesitter/nvim-treesitter",
+			"nvim-tree/nvim-web-devicons",
+		},
+		config = function()
+			require("aerial").setup({
+				-- keymaps = {
+				-- 	["<CR>"] = false,
+				-- },
+			})
+		end,
+	},
 	-- 任务管理
 	{
 		"stevearc/overseer.nvim",
@@ -538,6 +538,17 @@ local plugins = {
 		dependencies = { "nvim-telescope/telescope.nvim" },
 		config = function()
 			require("project-list").setup()
+		end,
+	},
+	-- 侧边栏显示断点和marks
+	{
+		"JefferyBoy/sidemark.nvim",
+		dependencies = { "mfussenegger/nvim-dap" },
+		config = function()
+			require("sidemark").setup({
+				default_side = "left",
+				width = 40,
+			})
 		end,
 	},
 	-- 代码提示速度快，准确度、其它功能不强
