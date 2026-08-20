@@ -131,3 +131,28 @@ vim.lsp.enable("sql_language_server")
 -- local jdtls_config = require("configs.lsp-jdtls").config
 -- vim.lsp.config("jdtls", jdtls_config)
 -- vim.lsp.enable("jdtls")
+
+-- Neovim 0.12 移除了 :LspInfo/:LspLog 等内置命令，改为 :lsp 子命令
+-- (:lsp enable/disable/stop/restart)。下面恢复这两个命令，方便查看 LSP 信息。
+vim.api.nvim_create_user_command("LspLog", function()
+	vim.cmd("tabnew " .. vim.lsp.log.get_filename())
+end, { desc = "打开 LSP 日志文件" })
+
+vim.api.nvim_create_user_command("LspInfo", function()
+	local clients = vim.lsp.get_clients({ bufnr = 0 })
+	if vim.tbl_isempty(clients) then
+		clients = vim.lsp.get_clients()
+	end
+	local lines = { "LSP 客户端信息:" }
+	for _, c in ipairs(clients) do
+		lines[#lines + 1] = string.format("%s (id=%d)", c.name, c.id)
+		lines[#lines + 1] = string.format("  root_dir: %s", c.config.root_dir or "-")
+		local cmd = vim.tbl_get(c, "config", "cmd") or {}
+		lines[#lines + 1] = string.format("  cmd: %s", table.concat(cmd, " "))
+	end
+	vim.cmd("enew")
+	vim.bo.buftype = "nofile"
+	vim.bo.bufhidden = "wipe"
+	vim.bo.filetype = "text"
+	vim.api.nvim_buf_set_lines(0, 0, -1, false, lines)
+end, { desc = "查看 LSP 客户端信息" })
