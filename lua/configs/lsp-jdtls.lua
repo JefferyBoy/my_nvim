@@ -12,12 +12,9 @@ M.config_eclipse = {
 	cmd = {
 		"jdtls",
 		"--java-executable", jdk_home .. "/bin/java",
-		"-xms1g",
-		"-xmx4g",
-		-- 禁用gradle、maven、tycho项目检测
-		"-dtycho.enabled=false",
-		"-dgradle.enabled=false",
-		"-dmaven.enabled=false",
+		-- JVM参数必须用 --jvm-arg= 传（否则被 jdtls.py 丢弃，堆一直用默认值）
+		"--jvm-arg=-Xms4g",
+		"--jvm-arg=-Xmx16g",
 		"--configuration",
 		jdtls_workspace_dir .. "/config",
 		"-data",
@@ -39,7 +36,15 @@ M.config_eclipse = {
 			import = {
 				maven = { enabled = false },
 				gradle = { enabled = false },
-				eclipse = { enabled = true },
+				-- 排除大型构建/生成目录，减少索引总量（AOSP的out/等）
+				exclusions = {
+					"**/out/**",
+					"**/build/**",
+					"**/node_modules/**",
+					"**/.gradle/**",
+					"**/.repo/**",
+					"**/.metadata/**",
+				},
 			},
 			configuration = {
 				-- 设置编译输出目录
@@ -51,10 +56,6 @@ M.config_eclipse = {
 				-- 禁用自动构建
 				enabled = false,
 			},
-			indexer = {
-				-- 设置索引线程数
-				numberofprocessors = 16,
-			},
 		},
 	},
 
@@ -64,12 +65,9 @@ M.config = {
 	cmd = {
 		"jdtls",
 		"--java-executable", jdk_home .. "/bin/java",
-		"-xms1g",
-		"-xmx4g",
-		-- 禁用gradle、maven、tycho项目检测
-		"-dtycho.enabled=false",
-		"-dgradle.enabled=true",
-		"-dmaven.enabled=true",
+		-- JVM参数必须用 --jvm-arg= 传（否则被 jdtls.py 丢弃，堆一直用默认值）
+		"--jvm-arg=-Xms4g",
+		"--jvm-arg=-Xmx16g",
 		"--configuration",
 		jdtls_workspace_dir .. "/config",
 		"-data",
@@ -90,8 +88,20 @@ M.config = {
 			-- 用 eclipse 格式
 			import = {
 				maven = { enabled = true },
-				gradle = { enabled = true },
-				eclipse = { enabled = true },
+				-- 排除大型构建/生成目录，减少索引总量
+				exclusions = {
+					"**/out/**",
+					"**/build/**",
+					"**/node_modules/**",
+					"**/.gradle/**",
+					"**/.repo/**",
+					"**/.metadata/**",
+				},
+				-- gradle 并行构建，加快 import 阶段
+				gradle = {
+					enabled = true,
+					arguments = { "--parallel" },
+				},
 			},
 			configuration = {
 				-- 设置编译输出目录
@@ -103,10 +113,8 @@ M.config = {
 				-- 禁用自动构建
 				enabled = false,
 			},
-			indexer = {
-				-- 设置索引线程数
-				numberofprocessors = 16,
-			},
+			-- maven/gradle import 阶段并行构建（JDT核心索引仍是单线程）
+			maxConcurrentBuilds = 4,
 		},
 	},
 }
