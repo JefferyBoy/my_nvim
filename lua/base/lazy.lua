@@ -408,18 +408,18 @@ local plugins = {
 		ft = { "markdown" },
 	},
 	-- 粘贴图片 :PasteImage
-	{
-		"HakonHarnes/img-clip.nvim",
-		opts = {
-			filetypes = {
-				codecompanion = {
-					prompt_for_file_name = false,
-					template = "[Image]($FILE_PATH)",
-					use_absolute_path = true,
-				},
-			},
-		},
-	},
+	-- {
+	-- 	"HakonHarnes/img-clip.nvim",
+	-- 	opts = {
+	-- 		filetypes = {
+	-- 			codecompanion = {
+	-- 				prompt_for_file_name = false,
+	-- 				template = "[Image]($FILE_PATH)",
+	-- 				use_absolute_path = true,
+	-- 			},
+	-- 		},
+	-- 	},
+	-- },
 	-- 支持显示meriad流程图
 	-- {
 	-- 	"3rd/diagram.nvim",
@@ -553,7 +553,7 @@ local plugins = {
 	},
 	-- 代码提示速度快，准确度、其它功能不强
 	-- require("configs.ai.fittencode"),
-	-- require("configs.ai.minuet-ai").nvim_cmp_config,
+	-- require("configs.ai.cmp-ai").config,
 	-- 支持openai、ollama、deepseek、qwen等各模型，功能强大、可定制化
 	require("configs.ai.codecompanion").lazy_config,
 	-- require("configs.ai.codeium"),

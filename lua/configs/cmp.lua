@@ -85,6 +85,8 @@ local options = {
     { name = "buffer" },
     { name = "nvim_lua" },
     { name = "path" },
+    -- LLM FIM 补全（cmp-ai），网络请求较慢，放在最后
+    -- { name = "cmp_ai" },
   },
 }
 

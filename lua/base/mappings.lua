@@ -153,7 +153,7 @@ map(toggle_modes, "<A-1>", "<Cmd>1ToggleTerm<CR>")
 map(toggle_modes, "<A-2>", "<Cmd>2ToggleTerm<CR>")
 map(toggle_modes, "<A-3>", "<Cmd>3ToggleTerm<CR>")
 map(toggle_modes, "<A-4>", "<Cmd>4ToggleTerm<CR>")
-map(toggle_modes, "<A-5>", "<Cmd>5ToggleTerm<CR>")
+map(toggle_modes, "<A-5>", "<Cmd>5ToggleTerm direction=vertical size=60<CR>")
 
 --renamer
 map("n", "<leader>rn", "<cmd>RenameCurrentCursorField<CR>")
@@ -273,3 +273,4 @@ map("n", "<C-b>", "<cmd>BookmarkToggleSideBar<CR>")
 -- SideMarks.nvim断点和mark侧边栏
 map("n", "<C-m>", "<cmd>SideMarksToggle<CR>")
 vim.keymap.del("n", "<CR>") -- 终端中ctrl+m和Enter是同一个控制字符，会出现冲突，当使用c-m快捷键的时候要调用这行删除CR的键
+
