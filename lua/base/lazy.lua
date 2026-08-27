@@ -299,8 +299,8 @@ local plugins = {
 	{
 		"rcarriga/nvim-notify",
 		config = function()
-      -- 设置vim.notify为nvim-notify来作为通知处理器
-      vim.notify = require("notify")
+			-- 设置vim.notify为nvim-notify来作为通知处理器
+			vim.notify = require("notify")
 			require("notify").setup({
 				-- 位置可以是 "top_right", "top_left", "bottom_right", "bottom_left" 等
 				stages = "fade_in_slide_out",
@@ -521,6 +521,10 @@ local plugins = {
 	"JefferyBoy/fcitx.nvim",
 	-- 关键词快速搜索
 	"JefferyBoy/keyword_search.nvim",
+	-- 搜索关键词高亮
+	{
+		"JefferyBoy/search_highlight.nvim",
+	},
 	-- adb dumpsys分析
 	"JefferyBoy/adb_dumpsys.nvim",
 	-- {
