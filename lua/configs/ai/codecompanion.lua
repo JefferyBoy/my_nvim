@@ -1,5 +1,9 @@
+-- codecompanion.nvim插件的配置
+-- 官方文档：https://codecompanion.olimorris.dev
+-- 项目仓库：https://github.com/olimorris/codecompanion.nvim
+-- 本地代码：~/.local/share/nvim/lazy/codecompanion.nvim/
 local M = {}
-local oneapi = require("configs.ai.oneapi")
+local local_adapter = require("configs.ai.codecompanion_local_adapter")
 
 M.lazy_config = {
 	"olimorris/codecompanion.nvim",
@@ -47,25 +51,36 @@ M.lazy_config = {
 				send_code = true,
 				language = "Chinese",
 			},
-			strategies = {
+			interactions = {
+				-- 聊天助手
 				chat = {
-					adapter = "oneapi",
-					roles = {
-						llm = function(adapter)
-							local model = ""
-							if type(adapter.schema.model.default) == "function" then
-								model = adapter.schema.model.default()
-							else
-								model = adapter.schema.model.default
-							end
-							return "雷总 (" .. model .. ")"
-						end,
-						-- user = os.getenv("USER"),
-						user = "小雷",
+					adapter = {
+						name = "local_adapter",
+						model = local_adapter.get_current_model(),
+					},
+				},
+				-- CodeCompanionCli配置，通过内置终端执行其它的ai工具
+				cli = {
+					agent = "opencode",
+					agents = {
+						claude_code = {
+							cmd = "claude",
+							args = {},
+							description = "Claude Code CLI",
+						},
+						opencode = {
+							cmd = "opencode",
+							args = {},
+							description = "Opencode cli",
+							provider = "terminal",
+						},
 					},
 				},
 				inline = {
-					adapter = "oneapi",
+					adapter = {
+						name = "local_adapter",
+						model = local_adapter.get_current_model(),
+					},
 				},
 			},
 			display = {
@@ -76,113 +91,60 @@ M.lazy_config = {
 				diff = {
 					enabled = false,
 				},
+				cli = {
+					window = {
+						layout = "vertical",
+						width = 0.4,
+						height = 0.6,
+						opts = {
+							list = false,
+						},
+					},
+				},
 			},
 			adapters = {
-				-- OpenCode ACP 配置
-				opencode = function()
-					return require("codecompanion.adapters").acp({
-						url = "http://127.0.0.1:4096",
-						timeout = 10000,
-					})
-				end,
 				http = {
-					-- 本地部署的ollama
-					ollama_local = function()
-						return require("codecompanion.adapters").extend("openai", {
-							name = "ollama_local",
-							url = "http://127.0.0.1:11434/v1/chat/completions",
-							schema = {
-								model = {
-									default = function()
-										return "qwen3.5:9b"
-									end,
-									choices = {
-										"qwen3:8b",
-										"qwen3.5:2b",
-										"qwen3.5:9b",
-										"deepseek-coder:6.7b",
-										"deepseek-r1:1.5b",
-									},
-								},
-							},
-						})
-					end,
 					-- 融合各大模型API
-					oneapi = function()
+					local_adapter = function()
 						return require("codecompanion.adapters").extend("openai", {
-							name = "oneapi",
-							formatted_name = "oneapi",
+							name = "local_adatper",
+							formatted_name = "local_adapter",
 							env = {
-								api_key = vim.env.ONE_API_KEY,
+								api_key = vim.env.OMNIROUTE_API_KEY,
 							},
 							url = "http://127.0.0.1:20128/v1/chat/completions",
 							schema = {
 								model = {
-									default = oneapi.get_current_model,
-									choices = oneapi.get_models(),
-								},
-							},
-						})
-					end,
-					deepseek = function()
-						return require("codecompanion.adapters").extend("deepseek", {
-							env = {
-								api_key = vim.env.DEEPSEEK_API_KEY,
-							},
-						})
-					end,
-					siliconflow = function()
-						return require("codecompanion.adapters").extend("openai", {
-							name = "siliconflow",
-							formatted_name = "siliconflow",
-							env = {
-								api_key = vim.env.SILICONFLOW_API_KEY,
-							},
-							url = "https://api.siliconflow.cn/v1/chat/completions",
-							schema = {
-								model = {
-									default = function()
-										return ""
-									end,
-									choices = {},
-								},
-							},
-						})
-					end,
-					aliyun_bailian = function()
-						return require("codecompanion.adapters").extend("openai", {
-							name = "aliyun_bailian",
-							formatted_name = "aliyun_bailian",
-							env = {
-								api_key = vim.env.ALIYUN_BAILIAN_API_KEY,
-							},
-							url = "https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions",
-							schema = {
-								model = {
-									default = function()
-										return ""
-									end,
-									choices = {},
+									default = local_adapter.get_current_model,
+									choices = local_adapter.get_models(),
 								},
 							},
 						})
 					end,
 				},
-			},
-			prompt_library = {
-				-- 添加翻译文本的功能
-				["translate"] = {
-					interaction = "chat",
-					description = "Translate to chinese",
-					prompts = {
-						{
-							role = "user",
-							content = function(context)
-								local code = require("codecompanion.helpers.actions").get_code(
-									context.start_line,
-									context.end_line
-								)
-								prompt = [[
+				acp = {
+					claude_code = function()
+						return require("codecompanion.adapters").extend("claude_code", {
+							defaults = {
+								mcpServers = "inherit_from_config",
+							},
+						})
+					end,
+				},
+				prompt_library = {
+					-- 添加翻译文本的功能
+					["translate"] = {
+						interaction = "chat",
+						description = "Translate to chinese",
+						prompts = {
+							{
+								role = "user",
+								content = function(context)
+									local code = require("codecompanion.helpers.actions").get_code(
+										context.start_line,
+										context.end_line
+									)
+									prompt = [[
 You are a language translation assistant. 
 1. If the user's input is in Chinese, output in English.
 2. If the user's input is not in Chinese, output in Chinese.
@@ -190,38 +152,37 @@ You are a language translation assistant.
 The translate content: 
 %s
 ]]
-								return string.format(prompt, code)
-							end,
+									return string.format(prompt, code)
+								end,
+							},
+						},
+						opts = {
+							alias = "translate",
+							auto_submit = true,
+							placement = "new",
 						},
 					},
-					opts = {
-						alias = "translate",
-						auto_submit = true,
-						placement = "new",
-					},
 				},
-				-- 在命令行中读取API_kEY的配置方式，更安全
-				acp = {},
-			},
-			extensions = {
-				mcphub = {
-					callback = "mcphub.extensions.codecompanion",
-					opts = {
-						make_vars = true,
-						make_slash_commands = true,
-						show_result_in_chat = true,
+				extensions = {
+					mcphub = {
+						callback = "mcphub.extensions.codecompanion",
+						opts = {
+							make_vars = true,
+							make_slash_commands = true,
+							show_result_in_chat = true,
+						},
 					},
-				},
-				history = {
-					enabled = true,
-					opts = {
-						-- 打开历史记录buffer
-						keymap = "gh",
-						save_chat_keymap = "sc",
-						auto_save = true,
-						picker = "telescope",
-						expiration_days = 0,
-						dir_to_save = vim.fn.stdpath("data") .. "/codecompanion-history",
+					history = {
+						enabled = true,
+						opts = {
+							-- 打开历史记录buffer
+							keymap = "gh",
+							save_chat_keymap = "sc",
+							auto_save = true,
+							picker = "telescope",
+							expiration_days = 0,
+							dir_to_save = vim.fn.stdpath("data") .. "/codecompanion-history",
+						},
 					},
 				},
 			},

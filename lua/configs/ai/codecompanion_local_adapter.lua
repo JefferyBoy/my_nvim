@@ -1,17 +1,17 @@
 local M = {}
 
 local oneapi_models = {}
-local oneapi_current_model = "deepseek-v4-flash"
+local oneapi_current_model = "ds/deepseek-v4-flash"
 
 local function fetch_models(callback)
-	local api_key = vim.env.ONE_API_KEY or ""
+	local api_key = vim.env.OMNIROUTE_API_KEY or ""
 	vim.system({
 		"curl",
 		"-L",
 		"-s",
 		"-X",
 		"GET",
-		"http://localhost:3000/v1/models",
+		"http://localhost:20128/v1/models",
 		"-H",
 		"Accept: application/json",
 		"-H",
