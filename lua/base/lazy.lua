@@ -492,6 +492,7 @@ local plugins = {
 	-- 		require("configs.mcphub")
 	-- 	end,
 	-- },
+	require("configs.obsidian"),
 	-- 书签管理
 	{
 		"JefferyBoy/bookmark_nvim",
@@ -555,8 +556,10 @@ local plugins = {
 			})
 		end,
 	},
-	-- 代码提示速度快，准确度、其它功能不强
+	-- FittenCode补全（含敏感内容过滤）
 	-- require("configs.ai.fittencode"),
+	-- Copilot 补全（含敏感内容过滤）
+	-- require("configs.ai.copilot"),
 	-- require("configs.ai.cmp-ai").config,
 	-- 支持openai、ollama、deepseek、qwen等各模型，功能强大、可定制化
 	require("configs.ai.codecompanion").lazy_config,

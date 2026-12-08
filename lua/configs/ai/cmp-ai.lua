@@ -1,7 +1,7 @@
 local M = {}
 
 -- one-api 网关配置（走 /v1/chat/completions，用 FIM 标签提示词做中间补全）
-local API_URL = "https://api.deepseek.com/beta/completions"
+local API_URL = "https://api.deepseek.com/chat/completions"
 local API_MODEL = "deepseek-v4-flash"
 
 M.config = {

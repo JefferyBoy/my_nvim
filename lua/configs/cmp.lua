@@ -85,6 +85,8 @@ local options = {
     { name = "buffer" },
     { name = "nvim_lua" },
     { name = "path" },
+    -- Copilot 补全（敏感内容检测通过后才会请求）
+    { name = "copilot", group_index = 2 },
     -- LLM FIM 补全（cmp-ai），网络请求较慢，放在最后
     -- { name = "cmp_ai" },
   },

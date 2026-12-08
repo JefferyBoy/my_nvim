@@ -1,7 +1,7 @@
 local M = {}
 
 local oneapi_models = {}
-local oneapi_current_model = "ds/deepseek-v4-flash"
+local oneapi_current_model = "ds/deepseek-flash"
 
 local function fetch_models(callback)
 	local api_key = vim.env.OMNIROUTE_API_KEY or ""
