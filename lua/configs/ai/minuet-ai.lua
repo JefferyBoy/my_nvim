@@ -2,7 +2,7 @@ local M = {}
 
 -- one-api 网关的 FIM 配置（DeepSeek 风格，走 /v1/completions 文本补全端点，不是 chat 端点）
 local FIM_ENDPOINT = "http://localhost:20128/v1/completions"
-local FIM_MODEL = "ecarx/ecarx/deepseek-v4-flash"
+local FIM_MODEL = "deepseek-v4-flash"
 
 local function fim_api_key()
 	return vim.env.ONE_API_KEY or ""
